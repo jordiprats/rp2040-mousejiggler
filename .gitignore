@@ -1,0 +1,5 @@
+# Local override
+src/config.local.h
+
+# PlatformIO build artifacts
+.pio/

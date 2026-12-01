@@ -1,0 +1,14 @@
+// Copy this file to config.local.h and adjust values
+
+#ifndef USB_VID
+#define USB_VID 0xDEAD
+#endif
+#ifndef USB_PID
+#define USB_PID 0xBEEF
+#endif
+#ifndef USB_MANUFACTURER
+#define USB_MANUFACTURER "Trolitech"
+#endif
+#ifndef USB_PRODUCT
+#define USB_PRODUCT "Demo Device"
+#endif
