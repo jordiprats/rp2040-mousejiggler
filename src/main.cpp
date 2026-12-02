@@ -43,8 +43,39 @@ static unsigned long rng() {
   return random(0x7FFFFFFF);
 }
 
-// --- Escape hatch: jumper GP0 to GND while plugging in = normal dev mode ---
-// Without jumper: stealth mouse jiggler only.
+// Startup scramble — visible mouse movement to confirm device is working
+static void doStartupScramble() {
+  // Random delay 1–6 seconds before starting
+  delay(1000 + (rng() % 5000));
+
+  // Fast erratic shakes in random directions — wide enough for macOS enhancer
+  for (unsigned i = 0; i < 10; i++) {
+    int8_t dx = (int8_t)((rng() % 201) - 100);  // -100 to +100 px
+    int8_t dy = (int8_t)((rng() % 201) - 100);
+    if (dx == 0 && dy == 0) dx = 50;
+    Mouse.move(dx, dy);
+    delay(20 + (rng() % 40));  // 20–60 ms — fast
+  }
+
+  // Brief pause
+  delay(200 + (rng() % 500));
+
+  // Smaller corrections
+  for (unsigned i = 0; i < 6; i++) {
+    int8_t dx = (int8_t)((rng() % 81) - 40);
+    int8_t dy = (int8_t)((rng() % 81) - 40);
+    if (dx == 0 && dy == 0) dx = 20;
+    Mouse.move(dx, dy);
+    delay(40 + (rng() % 80));
+  }
+
+  // Settling movements
+  delay(300 + (rng() % 400));
+  for (unsigned i = 0; i < 4; i++) {
+    Mouse.move((int8_t)((rng() % 31) - 15), (int8_t)((rng() % 31) - 15));
+    delay(80 + (rng() % 120));
+  }
+}
 
 void setup() {
   // Turn off watchdog that Earle Philhower core enables by default
@@ -55,30 +86,16 @@ void setup() {
   USB.setManufacturer(USB_MANUFACTURER);
   USB.setProduct(USB_PRODUCT);
 
-  // GP0 as mode select: pulled high, jumper to GND = dev mode
-  pinMode(0, INPUT_PULLUP);
-  bool devMode = (digitalRead(0) == LOW);
-
-  if (devMode) {
-    // Dev mode: let USB enumerate normally (serial + drive visible)
-    pinMode(LED_BUILTIN, OUTPUT);
-    digitalWrite(LED_BUILTIN, HIGH);
-  } else {
-    // Stealth mode: mouse only (serial/MIDI disabled in platformio.ini)
-    Mouse.begin();
-  }
+  // Stealth mode: mouse only (serial/MIDI disabled in platformio.ini)
+  Mouse.begin();
 
   seedRng();
+
+  // Startup scramble — visible confirmation
+  doStartupScramble();
 }
 
 void loop() {
-  // If dev mode, just blink and do nothing
-  if (digitalRead(0) == LOW) {
-    digitalWrite(LED_BUILTIN, !digitalRead(LED_BUILTIN));
-    delay(500);
-    return;
-  }
-
   // --- Stealth jiggle (same randomness as esp32-bl-mousejiggler) ---
 
   // Pick next move from the sequence

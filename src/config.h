@@ -12,7 +12,7 @@
 #endif
 #endif
 
-// USB defaults
+// --- USB descriptor overrides ---
 #ifndef USB_VID
 #define USB_VID 0x1209
 #endif
