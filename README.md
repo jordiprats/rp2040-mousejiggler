@@ -23,7 +23,7 @@ After the scramble, it settles into the stealth jiggle.
 ### USB identity
 
 By default the device presents as **Generic / USB Optical Mouse** (pid.codes VID `0x1209` / PID `0x0001`).  
-You can **impersonate a known device** locally via `config.local.h` (see [USB identity](#usb-identity)).
+You can **impersonate a known device** locally via `config.local.h`.
 
 ## Hardware
 
